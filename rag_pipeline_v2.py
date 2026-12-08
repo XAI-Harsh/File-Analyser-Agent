@@ -18,7 +18,9 @@ def create_rag_pipeline(file_path):
     embeddings = generate_embeddings(chunks)
 
     # 4. Store in ChromaDB
-    collection_name= Path(file_path).stem
+    collection_name = Path(file_path).stem
+    collection_name = collection_name.replace(" ", "_")
+    
     collection = create_vector_database(chunks, embeddings, collection_name)
 
     return collection

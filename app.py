@@ -1,25 +1,25 @@
 
-import streamlit as st
+import streamlit as stream
 
-st.set_page_config(
+stream.set_page_config(
     page_title="File Analyser Agent",
     page_icon="📄"
 )
 
-st.title("📄 File Analyser Agent")
+stream.title("📄 File Analyser Agent")
 
-st.write("Upload a TXT or PDF document and ask questions about it.")
+stream.write("Upload a TXT or PDF document and ask questions about it.")
 
-uploaded_file = st.file_uploader(
+uploaded_file = stream.file_uploader(
     "Upload your document",
     type=["txt", "pdf"]
 )
 
 if uploaded_file is not None:
 
-    if st.button("Process Document"):
+    if stream.button("Process Document"):
 
-        with st.spinner("Processing document..."):
+        with stream.spinner("Processing document..."):
 
             from rag_pipeline_v2 import create_rag_pipeline
             from agent import create_document_agent
@@ -31,24 +31,24 @@ if uploaded_file is not None:
 
             collection = create_rag_pipeline(file_path)
 
-            agent = create_document_agent(collection)
+            agent = create_document_agent(collection, file_path)
+        ## it preserves the values across reruns
+            stream.session_state.agent = agent
 
-            st.session_state.agent = agent
-
-            st.success("Document processed successfully!")
+            stream.success("Document processed successfully!")
 
 # Question-answering section
-if "agent" in st.session_state:
+if "agent" in stream.session_state:
 
-    st.subheader("Ask questions about your document")
+    stream.subheader("Ask questions about your document")
 
-    question = st.chat_input("Enter your question...")
+    question = stream.chat_input("Enter your question...")
 
     if question:
     
-        with st.spinner("Analysing your document..."):
-
-            result = st.session_state.agent.invoke({
+        with stream.spinner("Analysing your document..."):
+        #agent execution-------------------------------------
+            result = stream.session_state.agent.invoke({
                 "messages": [
                     {"role": "user", "content": question}
                 ]
@@ -56,6 +56,6 @@ if "agent" in st.session_state:
 
             answer = result["messages"][-1].content
 
-        st.chat_message("user").write(question)
+        stream.chat_message("user").write(question)
 
-        st.chat_message("assistant").write(answer)
+        stream.chat_message("assistant").write(answer)
